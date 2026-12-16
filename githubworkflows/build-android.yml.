@@ -1,28 +1,29 @@
-name: Build Android APK
+name: Inspect Android Project
 
 on:
   workflow_dispatch:
 
 jobs:
-  build:
+  inspect:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Download AndroidForge build environment
+      - name: Check ZIP file
         run: |
-          docker pull ghcr.io/${{ github.repository_owner }}/androidforge-build-env:latest
+          echo "Checking project ZIP..."
+          ls -lh challenge_android_project.zip
 
-      - name: Build APK
+      - name: Extract project
         run: |
-          echo "Project ZIP found:"
-          ls -lh *.zip
-          echo "AndroidForge image downloaded successfully"
+          mkdir project
+          unzip -q challenge_android_project.zip -d project
+
+      - name: Inspect Android files
+        run: |
+          echo "Project files:"
+          find project -maxdepth 5 -type f | head -200
+          echo "Gradle files:"
+          find project -name "gradlew" -o -name "build.gradle" -o -name "settings.gradle" -o -name "build.gradle.kts"
